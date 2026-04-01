@@ -1,0 +1,155 @@
+--// Created by Ghazwan - Devil Stick Edition [V21] with Animation
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local LocalPlayer = Players.LocalPlayer
+
+-- مكتبة التنبيهات
+local NotificationLibrary = loadstring(game:HttpGet("https://raw.githubusercontent.com/IceMinisterq/Notification-Library/Main/Library.lua"))()
+NotificationLibrary:SendNotification("Info", "Ghazwan V21 Loading...", 5)
+
+-- [ إعدادات نظام الالتصاق الشيطاني ]
+local Config = {
+    StickEnabled = false,
+    TeamCheck = true,
+    DistanceToStick = 25,
+    Offset = Vector3.new(0, 0, 2.5)
+}
+
+-- [ منطق البحث عن الضحية ]
+local function GetTarget()
+    local target = nil
+    local minDist = Config.DistanceToStick
+    local myChar = LocalPlayer.Character
+    local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+    
+    if myRoot then
+        for _, p in pairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer and (not Config.TeamCheck or p.Team ~= LocalPlayer.Team) then
+                local eChar = p.Character
+                local eRoot = eChar and eChar:FindFirstChild("HumanoidRootPart")
+                local eHum = eChar and eChar:FindFirstChildOfClass("Humanoid")
+                
+                if eRoot and eHum and eHum.Health > 0 then
+                    local dist = (eRoot.Position - myRoot.Position).Magnitude
+                    if dist < minDist then
+                        target = eRoot
+                        minDist = dist
+                    end
+                end
+            end
+        end
+    end
+    return target
+end
+
+-- [ محرك الالتصاق والقتل (Devil Stick) ]
+RunService.RenderStepped:Connect(function()
+    if not Config.StickEnabled then return end
+    
+    local myChar = LocalPlayer.Character
+    local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+    local sword = myChar and myChar:FindFirstChildOfClass("Tool")
+    
+    if myRoot then
+        local targetRoot = GetTarget()
+        
+        if targetRoot then
+            myRoot.CFrame = targetRoot.CFrame * CFrame.new(Config.Offset)
+            
+            if sword and sword:FindFirstChild("Handle") then
+                local eChar = targetRoot.Parent
+                local eTorso = eChar:FindFirstChild("Torso") or eChar:FindFirstChild("UpperTorso") or targetRoot
+                firetouchinterest(eTorso, sword.Handle, 0)
+                firetouchinterest(eTorso, sword.Handle, 1)
+            end
+        end
+    end
+end)
+
+-- [ إنشاء الواجهة (UI) - التصميم الأحمر والأسود ]
+local gui = Instance.new("ScreenGui", gethui())
+gui.Name = "Ghazwan_DevilStick_V21"
+gui.ResetOnSpawn = false
+
+local frame = Instance.new("Frame", gui)
+-- [[ إعدادات الأنيميشن: نبدأ من الحجم صفر ]]
+frame.Size = UDim2.new(0, 0, 0, 0) 
+frame.Position = UDim2.new(0.5, -150, 0.5, -80)
+frame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+frame.BorderSizePixel = 0
+frame.ClipsDescendants = true
+frame.Active = true
+frame.Draggable = true
+
+local stroke = Instance.new("UIStroke", frame)
+stroke.Thickness = 3
+spawn(function()
+    local counter = 0
+    while wait() do
+        counter = counter + 0.01
+        stroke.Color = Color3.fromHSV(counter % 1, 1, 1)
+    end
+end)
+
+local corner = Instance.new("UICorner", frame)
+corner.CornerRadius = UDim.new(0, 6)
+
+local header = Instance.new("Frame", frame)
+header.Size = UDim2.new(1, 0, 0, 35)
+header.BackgroundColor3 = Color3.fromRGB(180, 0, 0)
+Instance.new("UICorner", header)
+
+local title = Instance.new("TextLabel", header)
+title.Size = UDim2.new(1, -40, 1, 0)
+title.Position = UDim2.new(0, 10, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "Ghazwan V21 [DEVIL]"
+title.TextColor3 = Color3.new(1, 1, 1)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 16
+title.TextXAlignment = Enum.TextXAlignment.Left
+
+local closeButton = Instance.new("TextButton", header)
+closeButton.Size = UDim2.new(0, 30, 0, 30)
+closeButton.Position = UDim2.new(1, -32, 0, 2)
+closeButton.BackgroundColor3 = Color3.fromRGB(120, 0, 0)
+closeButton.Text = "X"
+closeButton.TextColor3 = Color3.new(1, 1, 1)
+closeButton.Font = Enum.Font.GothamBold
+Instance.new("UICorner", closeButton)
+
+closeButton.MouseButton1Click:Connect(function()
+    -- [[ أنيميشن إغلاق الواجهة (InBack) ]]
+    frame:TweenSize(UDim2.new(0, 0, 0, 0), "In", "Back", 0.5, true)
+    wait(0.5)
+    gui:Destroy()
+end)
+
+local stickButton = Instance.new("TextButton", frame)
+stickButton.Size = UDim2.new(0.8, 0, 0, 45)
+stickButton.Position = UDim2.new(0.1, 0, 0.5, -5)
+stickButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+stickButton.Text = "Devil Stick: OFF"
+stickButton.TextColor3 = Color3.new(1, 1, 1)
+stickButton.Font = Enum.Font.GothamBold
+stickButton.TextSize = 18
+Instance.new("UICorner", stickButton)
+
+stickButton.MouseButton1Click:Connect(function()
+    Config.StickEnabled = not Config.StickEnabled
+    if Config.StickEnabled then
+        stickButton.BackgroundColor3 = Color3.fromRGB(180, 0, 0)
+        stickButton.Text = "Devil Stick: ON"
+        NotificationLibrary:SendNotification("Success", "Devil Stick V21 Activated!", 5)
+    else
+        stickButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        stickButton.Text = "Devil Stick: OFF"
+        NotificationLibrary:SendNotification("Info", "Devil Stick Disabled", 5)
+    end
+end)
+
+-- [[ أنيميشن فتح الواجهة عند تشغيل السكربت (OutBack) ]]
+frame:TweenSize(UDim2.new(0, 300, 0, 160), "Out", "Back", 0.6, true)
+
+print("Ghazwan V21: DEVIL STICK LOADED WITH ANIMATION!")
